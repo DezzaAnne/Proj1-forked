@@ -1,7 +1,13 @@
-const SUPABASE_URL = "https://vsthrtajyphtqcvghlmy.supabase.co";
-const SUPABASE_KEY = "sb_publishable_2F47hVGH0W-hD1LU_Pya8g_-taOrKO0";
+let db;
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function setupSupabase() {
+  const response = await fetch("http://127.0.0.1:3000/config");
+  const config = await response.json();
+
+  db = supabase.createClient(config.supabaseUrl, config.supabaseKey);
+
+  loadProducts();
+}
 
 const productList = document.getElementById("productList");
 
@@ -24,7 +30,7 @@ async function loadProducts() {
       <div class="product">
         <h3>${product.name}</h3>
         <p>${product.description || ""}</p>
-        <p>Price: PHP ${product.price}</p>
+        <p>Price: PHP ${product.price / 100}</p>
         <p>Stock: ${product.stock}</p>
 
         <button onclick='editProduct(${JSON.stringify(product)})'>Edit</button>
@@ -66,7 +72,7 @@ async function saveProduct() {
 function editProduct(product) {
   document.getElementById("productId").value = product.id;
   document.getElementById("name").value = product.name;
-  document.getElementById("description").value = product.description;
+  document.getElementById("description").value = product.description || "";
   document.getElementById("price").value = product.price / 100;
   document.getElementById("stock").value = product.stock;
 }
@@ -92,23 +98,28 @@ function clearForm() {
 }
 
 async function buyProduct(product) {
-  const response = await fetch("http://localhost:3000/create-checkout", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ product }),
-  });
+  try {
+    const response = await fetch("http://localhost:3000/create-checkout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ product }),
+    });
 
-  const result = await response.json();
+    const result = await response.json();
 
-  if (!response.ok) {
-    console.error(result);
-    alert("Could not create checkout.");
-    return;
+    if (!response.ok) {
+      console.error(result);
+      alert(result.errors?.[0]?.detail || "Could not create checkout.");
+      return;
+    }
+
+    window.location.href = result.data.attributes.checkout_url;
+  } catch (error) {
+    console.error("Checkout error:", error);
+    alert("Cannot connect to payment server. Make sure node server.js is running.");
   }
-
-  window.location.href = result.data.attributes.checkout_url;
 }
 
-loadProducts();
+setupSupabase();
