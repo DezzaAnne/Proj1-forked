@@ -26,6 +26,7 @@ This project includes:
 - Run Project: node server.js
 
 ### Notes
+- do not forget to set up the database table. Copy the SQL from the supabase text file and paste it into the supabase SQL editor.
 - localhost:5500 is the frontend ecommerce page.
 - localhost:3000 is the payment backend.
 - If localhost:3000 shows Cannot GET /, that is normal unless a homepage route is added.
