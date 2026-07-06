@@ -1,7 +1,7 @@
 let db;
 
 async function setupSupabase() {
-  const response = await fetch("http://127.0.0.1:3000/config");
+  const response = await fetch("/config")
   const config = await response.json();
 
   db = supabase.createClient(config.supabaseUrl, config.supabaseKey);
@@ -99,12 +99,12 @@ function clearForm() {
 
 async function buyProduct(product) {
   try {
-    const response = await fetch("http://localhost:3000/create-checkout", {
+    const response = await fetch("/create-checkout", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ product }),
+      body: JSON.stringify({ product, frontendOrigin: window.location.origin }),
     });
 
     const result = await response.json();

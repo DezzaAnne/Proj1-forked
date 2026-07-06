@@ -1,3 +1,4 @@
+import fetch from "node-fetch";
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
@@ -6,6 +7,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static(".", { dotfiles: "ignore" }));
 
 app.get("/config", (req, res) => {
   res.json({
@@ -15,7 +17,8 @@ app.get("/config", (req, res) => {
 });
 
 app.post("/create-checkout", async (req, res) => {
-  const { product } = req.body;
+  const { product, frontendOrigin } = req.body;
+  const appUrl = frontendOrigin || "http://localhost:3000";
 
   const response = await fetch("https://api.paymongo.com/v1/checkout_sessions", {
     method: "POST",
@@ -36,8 +39,8 @@ app.post("/create-checkout", async (req, res) => {
             },
           ],
           payment_method_types: ["card", "gcash", "paymaya"],
-          success_url: "http://localhost:5500/success.html",
-          cancel_url: "http://localhost:5500/index.html",
+          success_url: `${appUrl}/success.html`,
+          cancel_url: `${appUrl}/index.html`,
         },
       },
     }),
