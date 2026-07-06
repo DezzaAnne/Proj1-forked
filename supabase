@@ -1,4 +1,4 @@
-// command for sql editor - create products table
+// commands for sql editor - create products table
 
 create table products (
   id uuid primary key default gen_random_uuid(),
