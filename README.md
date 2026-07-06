@@ -17,13 +17,19 @@ This project includes:
 - Install Extension/s: Live Server
 - Install dependencies (just do npm install)
 
-- Create a .env file. In the project root: PAYMONGO_SECRET_KEY=your_paymongo_test_secret_key_here
+- Create a .env file. In the project root:
+  
+  SUPABASE_URL=your_supabase_project_url_here
+  SUPABASE_KEY=your_supabase_anon_key_here
+  PAYMONGO_SECRET_KEY=your_paymongo_test_secret_key_here
+
 - Run Project: node server.js
-- Backend URL: http://localhost:3000
 
 ### Notes
-- localhost:5500 is the ecommerce page.
+- localhost:5500 is the frontend ecommerce page.
 - localhost:3000 is the payment backend.
 - If localhost:3000 shows Cannot GET /, that is normal unless a homepage route is added.
 - The Buy button sends a request to http://localhost:3000/create-checkout.
-#### Keep your PayMongo secret key only in .env, never in frontend JavaScript.
+- Keep your PayMongo secret key only in .env, never in frontend JavaScript.
+- Keep also your Supabase URL and Supabase key in .env so they are not committed directly in frontend files.
+- Make sure that your .env is added to .gitignore before pushing the project to GitHub.
